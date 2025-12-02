@@ -504,6 +504,18 @@ func buildAPIObjectOpts(d *schema.ResourceData) (*apiObjectOpts, error) {
 	readSearch := expandReadSearch(d.Get("read_search").(map[string]interface{}))
 	opts.readSearch = readSearch
 
+	if len(readSearch) > 0 {
+		hasQuery := readSearch["query_string"] != ""
+		hasSearch := readSearch["search_key"] != "" && readSearch["search_value"] != ""
+		hasResultsKey := readSearch["results_key"] != ""
+
+		if hasQuery && !hasSearch && !hasResultsKey {
+			log.Printf("resource_api_object.go: read_search.query_string will be applied without search parameters")
+		} else if (hasSearch || hasResultsKey) && !hasSearch {
+			return nil, fmt.Errorf("read_search requires both search_key and search_value when using results_key")
+		}
+	}
+
 	opts.data = d.Get("data").(string)
 	opts.debug = d.Get("debug").(bool)
 

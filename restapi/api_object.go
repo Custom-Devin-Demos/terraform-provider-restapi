@@ -332,7 +332,12 @@ func (obj *APIObject) readObject() error {
 	}
 
 	getPath := obj.getPath
-	if obj.queryString != "" {
+	if obj.readSearch["query_string"] != "" {
+		if obj.debug {
+			log.Printf("api_object.go: Adding read_search query string '%s'", obj.readSearch["query_string"])
+		}
+		getPath = fmt.Sprintf("%s?%s", obj.getPath, obj.readSearch["query_string"])
+	} else if obj.queryString != "" {
 		if obj.debug {
 			log.Printf("api_object.go: Adding query string '%s'", obj.queryString)
 		}
@@ -368,9 +373,13 @@ func (obj *APIObject) readObject() error {
 		queryString := obj.readSearch["query_string"]
 		if obj.queryString != "" {
 			if obj.debug {
-				log.Printf("api_object.go: Adding query string '%s'", obj.queryString)
+				log.Printf("api_object.go: Adding top-level query string '%s' to read_search query string", obj.queryString)
 			}
-			queryString = fmt.Sprintf("%s&%s", obj.readSearch["query_string"], obj.queryString)
+			if queryString != "" {
+				queryString = fmt.Sprintf("%s&%s", queryString, obj.queryString)
+			} else {
+				queryString = obj.queryString
+			}
 		}
 		searchData := ""
 		if len(obj.readSearch["search_data"]) > 0 {

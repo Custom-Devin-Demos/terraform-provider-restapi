@@ -205,6 +205,36 @@ func TestAPIObject(t *testing.T) {
 		}
 	})
 
+	t.Run("read_object_with_read_search_query_only", func(t *testing.T) {
+		if testDebug {
+			log.Printf("api_object_test.go: Testing read_object() with read_search.query_string only")
+		}
+
+		objectOpts := &apiObjectOpts{
+			path: "/api/objects",
+			id:   "1",
+			readSearch: map[string]string{
+				"query_string": "per_page=1000",
+			},
+			debug: apiObjectDebug,
+		}
+
+		o, err := NewAPIObject(client, objectOpts)
+		if err != nil {
+			t.Fatalf("api_object_test.go: Failed to create API object: %s", err)
+		}
+
+		err = o.readObject()
+		if err != nil {
+			t.Fatalf("api_object_test.go: Failed to read object with read_search.query_string only: %s", err)
+		}
+
+		// Verify the object was read successfully
+		if o.id != "1" {
+			t.Fatalf("api_object_test.go: Expected object id to be '1' but got '%s'", o.id)
+		}
+	})
+
 	/* Verify our copy_keys is happy by seeing if Thing made it into the data hash */
 	t.Run("copy_keys", func(t *testing.T) {
 		if testDebug {
